@@ -1,0 +1,586 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>OOS Alert Dashboard</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Oswald:wght@400;500;600;700&family=Inter:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --paper:#F7F5F0;
+    --panel:#FFFFFF;
+    --ink:#201C18;
+    --ink-soft:#6B6255;
+    --ink-faint:#9A9284;
+    --line:#E3DFD2;
+    --brand-deep:#2B3A2E;
+    --brand-deep-soft:#3E5245;
+    --red:#B5392F;
+    --red-bg:#FBEAE7;
+    --red-line:#E9C4BD;
+    --amber:#A96A0E;
+    --amber-bg:#FBF0DA;
+    --amber-line:#EDD7A9;
+    --green:#2E7A50;
+    --green-bg:#E7F3EA;
+    --green-line:#C4DFCB;
+  }
+
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;}
+  body{
+    background:var(--paper);
+    color:var(--ink);
+    font-family:'Inter',sans-serif;
+    -webkit-font-smoothing:antialiased;
+    padding:32px 40px 60px;
+    min-height:100vh;
+  }
+
+  .wrap{max-width:1280px;margin:0 auto;}
+
+  /* ---------- Header ---------- */
+  header{
+    display:flex;
+    justify-content:space-between;
+    align-items:flex-end;
+    gap:24px;
+    padding-bottom:22px;
+    border-bottom:2px solid var(--ink);
+    margin-bottom:26px;
+    flex-wrap:wrap;
+  }
+  .eyebrow{
+    font-family:'Oswald',sans-serif;
+    font-weight:600;
+    letter-spacing:0.16em;
+    text-transform:uppercase;
+    font-size:11.5px;
+    color:var(--brand-deep-soft);
+    margin:0 0 8px;
+    display:flex;
+    align-items:center;
+    gap:8px;
+  }
+  .eyebrow::before{
+    content:"";
+    width:7px;height:7px;
+    border-radius:50%;
+    background:var(--red);
+    box-shadow:0 0 0 3px var(--red-bg);
+    animation:pulse 2.2s ease-in-out infinite;
+  }
+  @keyframes pulse{
+    0%,100%{opacity:1;}
+    50%{opacity:.35;}
+  }
+  h1{
+    font-family:'Oswald',sans-serif;
+    font-weight:600;
+    font-size:34px;
+    letter-spacing:-0.01em;
+    margin:0 0 6px;
+    color:var(--ink);
+  }
+  .subtitle{
+    font-size:14px;
+    color:var(--ink-soft);
+    margin:0;
+    max-width:520px;
+  }
+  .timestamp{
+    font-family:'IBM Plex Mono',monospace;
+    font-size:11.5px;
+    color:var(--ink-faint);
+    text-align:right;
+  }
+  .timestamp b{color:var(--ink-soft);font-weight:600;}
+
+  /* ---------- Stat strip ---------- */
+  .stats{
+    display:grid;
+    grid-template-columns:repeat(4,1fr);
+    gap:14px;
+    margin-bottom:28px;
+  }
+  .stat-card{
+    background:var(--panel);
+    border:1px solid var(--line);
+    border-left:4px solid var(--ink-faint);
+    padding:16px 18px;
+    border-radius:3px;
+  }
+  .stat-card.red{border-left-color:var(--red);}
+  .stat-card.amber{border-left-color:var(--amber);}
+  .stat-card.green{border-left-color:var(--green);}
+  .stat-card.units{border-left-color:var(--brand-deep);}
+  .stat-label{
+    font-family:'Oswald',sans-serif;
+    font-size:10.5px;
+    text-transform:uppercase;
+    letter-spacing:0.1em;
+    color:var(--ink-faint);
+    margin:0 0 8px;
+  }
+  .stat-value{
+    font-family:'IBM Plex Mono',monospace;
+    font-size:28px;
+    font-weight:600;
+    line-height:1;
+    color:var(--ink);
+  }
+  .stat-value span{font-size:14px;color:var(--ink-faint);font-weight:500;margin-left:4px;}
+
+  /* ---------- Toolbar ---------- */
+  .toolbar{
+    display:flex;
+    align-items:center;
+    gap:12px;
+    flex-wrap:wrap;
+    background:var(--panel);
+    border:1px solid var(--line);
+    border-radius:3px;
+    padding:14px 16px;
+    margin-bottom:16px;
+  }
+  .field-label{
+    font-family:'Oswald',sans-serif;
+    font-size:10px;
+    text-transform:uppercase;
+    letter-spacing:0.08em;
+    color:var(--ink-faint);
+    margin-bottom:4px;
+    display:block;
+  }
+  .field{display:flex;flex-direction:column;}
+  select, input[type="text"]{
+    font-family:'Inter',sans-serif;
+    font-size:13.5px;
+    padding:8px 10px;
+    border:1px solid var(--line);
+    border-radius:3px;
+    background:var(--paper);
+    color:var(--ink);
+    min-width:150px;
+  }
+  select:focus, input[type="text"]:focus, button:focus-visible{
+    outline:2px solid var(--brand-deep);
+    outline-offset:1px;
+  }
+  input[type="text"]{min-width:220px;}
+
+  .chip-row{display:flex;gap:6px;}
+  .chip{
+    font-family:'Oswald',sans-serif;
+    font-size:11px;
+    text-transform:uppercase;
+    letter-spacing:0.05em;
+    padding:8px 13px;
+    border-radius:20px;
+    border:1px solid var(--line);
+    background:var(--paper);
+    color:var(--ink-soft);
+    cursor:pointer;
+    transition:all .15s ease;
+  }
+  .chip:hover{border-color:var(--ink-faint);}
+  .chip.active{background:var(--ink);color:var(--paper);border-color:var(--ink);}
+  .chip.active.red{background:var(--red);border-color:var(--red);}
+  .chip.active.amber{background:var(--amber);border-color:var(--amber);}
+  .chip.active.green{background:var(--green);border-color:var(--green);}
+
+  .spacer{flex:1;}
+
+  .btn-download{
+    font-family:'Oswald',sans-serif;
+    font-size:12px;
+    text-transform:uppercase;
+    letter-spacing:0.06em;
+    font-weight:500;
+    background:var(--brand-deep);
+    color:#fff;
+    border:none;
+    padding:10px 18px;
+    border-radius:3px;
+    cursor:pointer;
+    display:flex;
+    align-items:center;
+    gap:8px;
+    transition:background .15s ease;
+  }
+  .btn-download:hover{background:var(--brand-deep-soft);}
+  .btn-download svg{width:14px;height:14px;}
+
+  /* ---------- Table ---------- */
+  .table-wrap{
+    background:var(--panel);
+    border:1px solid var(--line);
+    border-radius:3px;
+    overflow:hidden;
+  }
+  table{width:100%;border-collapse:collapse;}
+  thead th{
+    font-family:'Oswald',sans-serif;
+    font-size:10.5px;
+    text-transform:uppercase;
+    letter-spacing:0.08em;
+    color:var(--ink-faint);
+    text-align:left;
+    padding:12px 14px;
+    border-bottom:1px solid var(--line);
+    background:#FBFAF7;
+    white-space:nowrap;
+  }
+  th.num, td.num{text-align:right;}
+  tbody tr{border-bottom:1px solid var(--line);}
+  tbody tr:last-child{border-bottom:none;}
+  tbody tr:hover{background:#FAF9F5;}
+  td{
+    padding:11px 14px;
+    font-size:13px;
+    vertical-align:middle;
+    border-left:3px solid transparent;
+  }
+  td.brand-cell{color:var(--ink-soft);font-weight:500;}
+  td.pid-cell{font-family:'IBM Plex Mono',monospace;font-size:12px;color:var(--ink-soft);}
+  td.name-cell{font-weight:500;}
+  td.num{font-family:'IBM Plex Mono',monospace;font-size:12.5px;}
+
+  tr.sev-red td:first-child{border-left-color:var(--red);}
+  tr.sev-amber td:first-child{border-left-color:var(--amber);}
+  tr.sev-green td:first-child{border-left-color:var(--green);}
+
+  .status-pill{
+    display:inline-flex;
+    align-items:center;
+    gap:6px;
+    font-family:'Oswald',sans-serif;
+    font-size:10.5px;
+    text-transform:uppercase;
+    letter-spacing:0.05em;
+    font-weight:500;
+    padding:4px 9px 4px 7px;
+    border-radius:20px;
+  }
+  .status-pill.red{background:var(--red-bg);color:var(--red);border:1px solid var(--red-line);}
+  .status-pill.amber{background:var(--amber-bg);color:var(--amber);border:1px solid var(--amber-line);}
+  .status-pill.green{background:var(--green-bg);color:var(--green);border:1px solid var(--green-line);}
+  .status-pill::before{content:"";width:6px;height:6px;border-radius:50%;background:currentColor;}
+
+  .oos-cell{display:flex;flex-direction:column;gap:5px;min-width:110px;}
+  .oos-top{display:flex;justify-content:space-between;font-family:'IBM Plex Mono',monospace;font-size:12.5px;}
+  .gauge{width:100%;height:5px;border-radius:3px;background:var(--line);overflow:hidden;}
+  .gauge-fill{height:100%;border-radius:3px;}
+  .gauge-fill.red{background:var(--red);}
+  .gauge-fill.amber{background:var(--amber);}
+  .gauge-fill.green{background:var(--green);}
+
+  .replenish-cell{font-weight:600;}
+  .replenish-cell.zero{color:var(--ink-faint);font-weight:400;}
+
+  .empty-state{
+    padding:60px 20px;
+    text-align:center;
+    color:var(--ink-faint);
+    font-size:13.5px;
+  }
+  .empty-state b{color:var(--ink-soft);}
+
+  footer{
+    margin-top:18px;
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    flex-wrap:wrap;
+    gap:10px;
+    font-size:11.5px;
+    color:var(--ink-faint);
+  }
+  .legend{display:flex;gap:16px;align-items:center;}
+  .legend-item{display:flex;align-items:center;gap:6px;}
+  .legend-dot{width:8px;height:8px;border-radius:50%;}
+  .legend-dot.red{background:var(--red);}
+  .legend-dot.amber{background:var(--amber);}
+  .legend-dot.green{background:var(--green);}
+
+  @media (max-width:900px){
+    body{padding:20px;}
+    .stats{grid-template-columns:repeat(2,1fr);}
+    header{flex-direction:column;align-items:flex-start;}
+    .timestamp{text-align:left;}
+    .table-wrap{overflow-x:auto;}
+    table{min-width:820px;}
+  }
+
+  @media (prefers-reduced-motion: reduce){
+    .eyebrow::before{animation:none;}
+    *{transition:none !important;}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header>
+    <div>
+      <p class="eyebrow">Stock Control &middot; Live Feed</p>
+      <h1>OOS Alert Dashboard</h1>
+      <p class="subtitle">Top-selling PIDs going dark, ranked by how badly it hurts &mdash; before it shows up in next week's numbers.</p>
+    </div>
+    <div class="timestamp">Last refreshed<br><b id="refreshTime">&mdash;</b></div>
+  </header>
+
+  <section class="stats" id="statCards"></section>
+
+  <div class="toolbar">
+    <div class="field">
+      <label class="field-label" for="brandFilter">Brand</label>
+      <select id="brandFilter"></select>
+    </div>
+    <div class="field">
+      <label class="field-label" for="searchBox">Search</label>
+      <input type="text" id="searchBox" placeholder="PID or product name">
+    </div>
+    <div class="field">
+      <label class="field-label">Severity</label>
+      <div class="chip-row" id="severityChips">
+        <div class="chip active" data-sev="all">All</div>
+        <div class="chip" data-sev="red">Red</div>
+        <div class="chip" data-sev="amber">Amber</div>
+        <div class="chip" data-sev="green">Green</div>
+      </div>
+    </div>
+    <div class="spacer"></div>
+    <button class="btn-download" id="downloadBtn">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="7 10 12 15 17 10"></polyline><line x1="12" y1="15" x2="12" y2="3"></line></svg>
+      Download report
+    </button>
+  </div>
+
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>Status</th>
+          <th>Brand</th>
+          <th>PID</th>
+          <th>Product</th>
+          <th class="num">OOS %</th>
+          <th class="num">Daily run rate</th>
+          <th class="num">Available stock</th>
+          <th class="num">Reorder qty</th>
+        </tr>
+      </thead>
+      <tbody id="tableBody"></tbody>
+    </table>
+    <div class="empty-state" id="emptyState" style="display:none;">No SKUs match this filter &mdash; try widening your search or picking a different brand.</div>
+  </div>
+
+  <footer>
+    <div class="legend">
+      <div class="legend-item"><span class="legend-dot red"></span> Red &mdash; OOS 65%+, reorder today</div>
+      <div class="legend-item"><span class="legend-dot amber"></span> Amber &mdash; OOS 30&ndash;64%, reorder this week</div>
+      <div class="legend-item"><span class="legend-dot green"></span> Green &mdash; OOS below 30%, healthy</div>
+    </div>
+    <div id="rowCount"></div>
+  </footer>
+
+</div>
+
+<script>
+  // ---------- Mock data ----------
+  // Recommended replenishment = enough stock to cover 14 days at the current daily run rate.
+  const RAW_DATA = [
+    { brand:"Zivora", pid:"ZV-10234", name:"Cotton Anarkali Kurta - Rust", oosPercent:88, dailyRunRate:142, available:38 },
+    { brand:"Zivora", pid:"ZV-10298", name:"Printed Palazzo Set - Navy", oosPercent:22, dailyRunRate:76, available:640 },
+    { brand:"Zivora", pid:"ZV-10311", name:"Chiffon Dupatta - Blush", oosPercent:54, dailyRunRate:64, available:220 },
+    { brand:"Kalyani Textiles", pid:"KT-88123", name:"Handloom Saree - Indigo", oosPercent:91, dailyRunRate:58, available:9 },
+    { brand:"Kalyani Textiles", pid:"KT-88190", name:"Silk Blend Blouse", oosPercent:12, dailyRunRate:31, available:410 },
+    { brand:"Kalyani Textiles", pid:"KT-88207", name:"Banarasi Dupatta - Gold", oosPercent:41, dailyRunRate:22, available:95 },
+    { brand:"Urban Threads", pid:"UT-55012", name:"Oversized Denim Jacket", oosPercent:76, dailyRunRate:210, available:520 },
+    { brand:"Urban Threads", pid:"UT-55044", name:"Ribbed Crop Top - Black", oosPercent:8, dailyRunRate:184, available:2100 },
+    { brand:"Urban Threads", pid:"UT-55099", name:"Cargo Joggers - Olive", oosPercent:35, dailyRunRate:97, available:410 },
+    { brand:"Urban Threads", pid:"UT-55112", name:"Graphic Hoodie - Charcoal", oosPercent:69, dailyRunRate:133, available:260 },
+    { brand:"Meher Ethnic", pid:"ME-30045", name:"Embroidered Sharara Set", oosPercent:95, dailyRunRate:47, available:4 },
+    { brand:"Meher Ethnic", pid:"ME-30078", name:"Cotton Nightsuit Set", oosPercent:18, dailyRunRate:88, available:960 },
+    { brand:"Meher Ethnic", pid:"ME-30102", name:"Printed Kaftan - Teal", oosPercent:60, dailyRunRate:39, available:110 },
+    { brand:"Studio Anara", pid:"SA-70011", name:"Layered Necklace Set", oosPercent:29, dailyRunRate:56, available:340 },
+    { brand:"Studio Anara", pid:"SA-70036", name:"Oxidised Jhumka Earrings", oosPercent:83, dailyRunRate:118, available:70 },
+    { brand:"Studio Anara", pid:"SA-70059", name:"Kundan Choker Necklace", oosPercent:47, dailyRunRate:29, available:85 },
+    { brand:"Vasavi Weaves", pid:"VW-42210", name:"Linen Blend Saree - Sand", oosPercent:66, dailyRunRate:33, available:60 },
+    { brand:"Vasavi Weaves", pid:"VW-42255", name:"Cotton Handloom Dupatta", oosPercent:5, dailyRunRate:41, available:780 },
+    { brand:"Nimbly Kids", pid:"NK-19087", name:"Kids Ethnic Set - Yellow", oosPercent:72, dailyRunRate:64, available:45 },
+    { brand:"Nimbly Kids", pid:"NK-19120", name:"Printed Romper - Mint", oosPercent:15, dailyRunRate:52, available:610 },
+    { brand:"Nimbly Kids", pid:"NK-19144", name:"Denim Dungaree Set", oosPercent:38, dailyRunRate:37, available:150 },
+    { brand:"Craft & Co", pid:"CC-61023", name:"Macrame Wall Hanging", oosPercent:19, dailyRunRate:24, available:290 },
+    { brand:"Craft & Co", pid:"CC-61058", name:"Ceramic Planter - Terracotta", oosPercent:80, dailyRunRate:71, available:55 },
+    { brand:"Craft & Co", pid:"CC-61091", name:"Bamboo Table Lamp", oosPercent:52, dailyRunRate:19, available:65 },
+  ];
+
+  function severityOf(oos){
+    if (oos >= 65) return "red";
+    if (oos >= 30) return "amber";
+    return "green";
+  }
+
+  const COVER_TARGET_DAYS = 14;
+
+  const DATA = RAW_DATA.map(d => {
+    const severity = severityOf(d.oosPercent);
+    const target = d.dailyRunRate * COVER_TARGET_DAYS;
+    const reorderQty = Math.max(0, Math.round(target - d.available));
+    return { ...d, severity, reorderQty };
+  });
+
+  // ---------- State ----------
+  let state = { brand: "all", severity: "all", search: "" };
+
+  // ---------- Render: stat cards ----------
+  function renderStats(){
+    const redCount = DATA.filter(d => d.severity === "red").length;
+    const amberCount = DATA.filter(d => d.severity === "amber").length;
+    const greenCount = DATA.filter(d => d.severity === "green").length;
+    const totalReorder = DATA.reduce((sum, d) => sum + d.reorderQty, 0);
+
+    const cards = [
+      { cls:"red", label:"Critical (Red)", value:redCount, suffix:"SKUs" },
+      { cls:"amber", label:"Watch (Amber)", value:amberCount, suffix:"SKUs" },
+      { cls:"green", label:"Healthy (Green)", value:greenCount, suffix:"SKUs" },
+      { cls:"units", label:"Units to reorder now", value:totalReorder.toLocaleString(), suffix:"units" },
+    ];
+
+    document.getElementById("statCards").innerHTML = cards.map(c => `
+      <div class="stat-card ${c.cls}">
+        <p class="stat-label">${c.label}</p>
+        <div class="stat-value">${c.value}<span>${c.suffix}</span></div>
+      </div>
+    `).join("");
+  }
+
+  // ---------- Render: brand filter options ----------
+  function renderBrandOptions(){
+    const brands = [...new Set(DATA.map(d => d.brand))].sort();
+    const select = document.getElementById("brandFilter");
+    select.innerHTML = `<option value="all">All brands</option>` +
+      brands.map(b => `<option value="${b}">${b}</option>`).join("");
+  }
+
+  // ---------- Filtering + sorting ----------
+  const sevRank = { red:0, amber:1, green:2 };
+
+  function getFilteredData(){
+    return DATA.filter(d => {
+      if (state.brand !== "all" && d.brand !== state.brand) return false;
+      if (state.severity !== "all" && d.severity !== state.severity) return false;
+      if (state.search){
+        const q = state.search.toLowerCase();
+        if (!d.pid.toLowerCase().includes(q) && !d.name.toLowerCase().includes(q)) return false;
+      }
+      return true;
+    }).sort((a,b) => {
+      if (sevRank[a.severity] !== sevRank[b.severity]) return sevRank[a.severity] - sevRank[b.severity];
+      return b.oosPercent - a.oosPercent;
+    });
+  }
+
+  // ---------- Render: table ----------
+  function renderTable(){
+    const rows = getFilteredData();
+    const tbody = document.getElementById("tableBody");
+    const emptyState = document.getElementById("emptyState");
+    const rowCount = document.getElementById("rowCount");
+
+    rowCount.textContent = `Showing ${rows.length} of ${DATA.length} SKUs`;
+
+    if (rows.length === 0){
+      tbody.innerHTML = "";
+      emptyState.style.display = "block";
+      return;
+    }
+    emptyState.style.display = "none";
+
+    tbody.innerHTML = rows.map(d => {
+      const gaugePct = Math.min(100, d.oosPercent);
+      return `
+      <tr class="sev-${d.severity}">
+        <td><span class="status-pill ${d.severity}">${d.severity}</span></td>
+        <td class="brand-cell">${d.brand}</td>
+        <td class="pid-cell">${d.pid}</td>
+        <td class="name-cell">${d.name}</td>
+        <td class="num">
+          <div class="oos-cell">
+            <div class="oos-top"><span>${d.oosPercent}%</span></div>
+            <div class="gauge"><div class="gauge-fill ${d.severity}" style="width:${gaugePct}%"></div></div>
+          </div>
+        </td>
+        <td class="num">${d.dailyRunRate}/day</td>
+        <td class="num">${d.available.toLocaleString()}</td>
+        <td class="num replenish-cell ${d.reorderQty === 0 ? 'zero' : ''}">${d.reorderQty === 0 ? '—' : '+' + d.reorderQty.toLocaleString()}</td>
+      </tr>`;
+    }).join("");
+  }
+
+  // ---------- CSV download ----------
+  function downloadCSV(){
+    const rows = getFilteredData();
+    const headers = ["Brand","PID","Product Name","Severity","OOS %","Daily Run Rate","Available Inventory","Recommended Replenishment Qty"];
+    const csvRows = [headers.join(",")];
+    rows.forEach(d => {
+      const line = [
+        d.brand, d.pid, `"${d.name.replace(/"/g,'""')}"`, d.severity,
+        d.oosPercent, d.dailyRunRate, d.available, d.reorderQty
+      ].join(",");
+      csvRows.push(line);
+    });
+    const csvContent = csvRows.join("\n");
+    const blob = new Blob([csvContent], { type: "text/csv;charset=utf-8;" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    const dateStr = new Date().toISOString().slice(0,10);
+    a.href = url;
+    a.download = `oos-alert-report-${dateStr}.csv`;
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    URL.revokeObjectURL(url);
+  }
+
+  // ---------- Wire up events ----------
+  function init(){
+    renderStats();
+    renderBrandOptions();
+    renderTable();
+
+    document.getElementById("refreshTime").textContent = new Date().toLocaleString('en-IN', {
+      day:'2-digit', month:'short', year:'numeric', hour:'2-digit', minute:'2-digit'
+    });
+
+    document.getElementById("brandFilter").addEventListener("change", e => {
+      state.brand = e.target.value;
+      renderTable();
+    });
+
+    document.getElementById("searchBox").addEventListener("input", e => {
+      state.search = e.target.value.trim();
+      renderTable();
+    });
+
+    document.querySelectorAll(".chip").forEach(chip => {
+      chip.addEventListener("click", () => {
+        document.querySelectorAll(".chip").forEach(c => c.classList.remove("active","red","amber","green"));
+        const sev = chip.dataset.sev;
+        chip.classList.add("active");
+        if (sev !== "all") chip.classList.add(sev);
+        state.severity = sev;
+        renderTable();
+      });
+    });
+
+    document.getElementById("downloadBtn").addEventListener("click", downloadCSV);
+  }
+
+  init();
+</script>
+</body>
+</html>
